@@ -32,3 +32,25 @@
 -keep class * extends com.google.gson.TypeAdapter
 -keep class com.google.gson.stream.JsonReader
 -keep class com.google.gson.stream.JsonWriter
+
+# Retrofit rules
+-keepattributes Exceptions
+-keep class retrofit2.** { *; }
+-keepclasseswithmembers class * {
+    @retrofit2.http.* <methods>;
+}
+-dontwarn retrofit2.**
+
+# OkHttp rules
+-keep class okhttp3.** { *; }
+-keep interface okhttp3.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**
+
+# Keep app API models (Gson serialization)
+-keep class com.mrrawthereltech.reefercheck.network.** { *; }
+-keep class com.mrrawthereltech.reefercheck.model.** { *; }
+-keep class com.mrrawthereltech.reefercheck.data.** { *; }
+
+# Keep DataStore
+-keep class androidx.datastore.** { *; }
