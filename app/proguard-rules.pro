@@ -23,13 +23,24 @@
 -keep class com.microsoft.schemas.** { *; }
 -keep class org.apache.xmlbeans.** { *; }
 
-# Gson rules (if needed, as you have Gson in your dependencies)
+# Gson rules - fix ClassCastException with ParameterizedType (R8 obfuscation)
 -keepattributes Signature
 -keepattributes *Annotation*
+-keepattributes EnclosingMethod
+-keepattributes InnerClasses
 -dontwarn sun.misc.**
--keep class com.google.gson.examples.android.model.** { <fields>; }
--keep class com.google.gson.reflect.TypeToken
--keep class * extends com.google.gson.TypeAdapter
+
+# Keep ALL Gson internals
+-keep class com.google.gson.** { *; }
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.TypeAdapter { *; }
+-keep class * implements com.google.gson.TypeAdapterFactory { *; }
+-keep class * implements com.google.gson.JsonSerializer { *; }
+-keep class * implements com.google.gson.JsonDeserializer { *; }
+-keepclassmembers,allowobfuscation class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
 -keep class com.google.gson.stream.JsonReader
 -keep class com.google.gson.stream.JsonWriter
 
