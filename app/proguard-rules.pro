@@ -48,15 +48,20 @@
 -keepattributes Exceptions
 -keep class retrofit2.** { *; }
 
+# CRITICAL: Keep Kotlin Continuation with its generic type parameter <T>.
+# Without this, R8 full mode strips <T> from Continuation, rewriting Retrofit suspend
+# methods to raw Continuation and crashing with ClassCastException (Class -> ParameterizedType).
+-keep interface kotlin.coroutines.Continuation { *; }
+
 # CRITICAL: Keep ApiService interface WITH generic method signatures
--keep,allowobfuscation interface com.mrrawthereltech.reefercheck.network.ApiService { <methods>; }
--keepclassmembernames,allowobfuscation interface * {
+-keep interface com.mrrawthereltech.reefercheck.network.ApiService { <methods>; }
+-keepclassmembers interface * {
     @retrofit2.http.* <methods>;
 }
 -if interface * { @retrofit2.http.* <methods>; }
--keep,allowobfuscation interface <1>
+-keep interface <1>
 -if interface * { @retrofit2.http.* <methods>; }
--keep,allowobfuscation interface <1> { @retrofit2.http.* <methods>; }
+-keep interface <1> { @retrofit2.http.* <methods>; }
 
 -dontwarn retrofit2.**
 
