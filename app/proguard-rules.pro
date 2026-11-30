@@ -58,10 +58,9 @@
 -dontwarn okhttp3.**
 -dontwarn okio.**
 
-# Keep app API models (Gson serialization)
--keep class com.mrrawthereltech.reefercheck.network.** { *; }
--keep class com.mrrawthereltech.reefercheck.model.** { *; }
--keep class com.mrrawthereltech.reefercheck.data.** { *; }
+# Keep ALL app classes in root and all subpackages (fixes ApiResponse<T> generic crash)
+-keep class com.mrrawthereltech.reefercheck.** { *; }
+-keepclassmembers class com.mrrawthereltech.reefercheck.** { *; }
 
 # Keep DataStore
 -keep class androidx.datastore.** { *; }
