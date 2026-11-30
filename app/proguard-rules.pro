@@ -47,9 +47,17 @@
 # Retrofit rules
 -keepattributes Exceptions
 -keep class retrofit2.** { *; }
--keepclasseswithmembers class * {
+
+# CRITICAL: Keep ApiService interface WITH generic method signatures
+-keep,allowobfuscation interface com.mrrawthereltech.reefercheck.network.ApiService { <methods>; }
+-keepclassmembernames,allowobfuscation interface * {
     @retrofit2.http.* <methods>;
 }
+-if interface * { @retrofit2.http.* <methods>; }
+-keep,allowobfuscation interface <1>
+-if interface * { @retrofit2.http.* <methods>; }
+-keep,allowobfuscation interface <1> { @retrofit2.http.* <methods>; }
+
 -dontwarn retrofit2.**
 
 # OkHttp rules
