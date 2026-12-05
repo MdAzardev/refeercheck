@@ -35,16 +35,6 @@ interface ApiService {
     @DELETE("api/user/me")
     suspend fun deleteMe(): Response<ApiResponse<Any>>
 
-    // ── Payment ───────────────────────────────────────────────────────────────
-    @POST("api/payment/stripe/create-session")
-    suspend fun createStripeSession(): Response<ApiResponse<StripeSessionResponse>>
-
-    @POST("api/payment/paypal/create-order")
-    suspend fun createPaypalOrder(): Response<ApiResponse<PaypalOrderResponse>>
-
-    @POST("api/payment/paypal/capture/{orderId}")
-    suspend fun capturePaypalOrder(@Path("orderId") orderId: String): Response<ApiResponse<Any>>
-
     // ── Admin ─────────────────────────────────────────────────────────────────
     @GET("api/admin/users")
     suspend fun getAdminUsers(

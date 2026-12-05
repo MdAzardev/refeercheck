@@ -86,12 +86,6 @@ data class AuthResponse(
     val user: AuthUser
 )
 
-// ─── Payment response bodies ──────────────────────────────────────────────────
-
-data class StripeSessionResponse(val sessionId: String, val url: String)
-
-data class PaypalOrderResponse(val orderId: String, val approveUrl: String? = null)
-
 // ─── Admin models ─────────────────────────────────────────────────────────────
 
 data class AdminUserItem(

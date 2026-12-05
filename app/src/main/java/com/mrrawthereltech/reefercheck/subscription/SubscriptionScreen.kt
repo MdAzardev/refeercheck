@@ -33,10 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mrrawthereltech.reefercheck.auth.AuthViewModel
 
-// ─── Launch Mode Flag ────────────────────────────────────────────────
-// Set to false once payment integration is live and tested.
-private const val PAYMENT_ENABLED = false
-
 // Support contact details
 private const val SUPPORT_EMAIL = "support@reefercheck.app"
 private const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.mrrawthereltech.reefercheck"
@@ -57,20 +53,11 @@ fun SubscriptionScreen(authViewModel: AuthViewModel) {
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
 
-    // Pulsing animation for the "coming soon" badge
-    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-    val pulse by infiniteTransition.animateFloat(
-        initialValue = 0.6f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1000), RepeatMode.Reverse),
-        label = "pulse_alpha"
-    )
-
     val features = listOf(
         Triple(Icons.Default.AcUnit,        "Full Alarm Lookup",     "All brands: Carrier, TK, Daikin, StarCool"),
         Triple(Icons.Default.Assignment,    "Reefer Rounds",         "Full container verification workflow"),
         Triple(Icons.Default.MenuBook,      "Technical Manuals",     "Access all reefer unit guides"),
         Triple(Icons.Default.Notifications, "Instant Notifications", "Real-time alarm & status alerts"),
-        Triple(Icons.Default.Chat,          "Team Chat",             "Communicate with your crew"),
         Triple(Icons.Default.CloudSync,     "Offline Support",       "Works without internet connection"),
     )
 
@@ -109,13 +96,13 @@ fun SubscriptionScreen(authViewModel: AuthViewModel) {
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Reefer Check Pro is required to continue.\nSubscription payments are coming very soon!",
+                        "Your 30-day evaluation period has expired.\nContact our support team to renew your account access.",
                         fontSize = 14.sp, color = SubSub, textAlign = TextAlign.Center, lineHeight = 22.sp
                     )
 
                     Spacer(Modifier.height(24.dp))
 
-                    // ── "Coming Soon" notice banner ───────────────────────
+                    // ── Account activation notice ─────────────────────────
                     Surface(
                         color = SubAmber.copy(alpha = 0.10f),
                         shape = RoundedCornerShape(16.dp),
@@ -135,54 +122,16 @@ fun SubscriptionScreen(authViewModel: AuthViewModel) {
                             Spacer(Modifier.width(12.dp))
                             Column {
                                 Text(
-                                    "Payment Integration — Coming Soon",
+                                    "Need Extended Access?",
                                     fontWeight = FontWeight.Bold, color = SubAmber, fontSize = 14.sp
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 Text(
-                                    "We are actively working on enabling in-app payments. " +
-                                    "If you are facing any issues or need an extension, " +
-                                    "please contact our support team and we will sort it out immediately.",
+                                    "Reach out to our support team with your registered email " +
+                                    "to activate or extend your organization's Reefer Check access.",
                                     color = SubText.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 20.sp
                                 )
                             }
-                        }
-                    }
-
-                    Spacer(Modifier.height(20.dp))
-
-                    // ── Price card ────────────────────────────────────────
-                    Surface(
-                        color = SubAccent.copy(alpha = 0.07f),
-                        shape = RoundedCornerShape(18.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .border(1.dp, SubAccent.copy(alpha = 0.18f), RoundedCornerShape(18.dp))
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(20.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            // "Coming soon" badge
-                            Surface(
-                                color = SubAmber.copy(alpha = pulse * 0.25f),
-                                shape = RoundedCornerShape(20.dp)
-                            ) {
-                                Text(
-                                    "  PAYMENT COMING SOON  ",
-                                    fontSize = 10.sp, color = SubAmber,
-                                    fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp,
-                                    modifier = Modifier.padding(vertical = 4.dp, horizontal = 4.dp)
-                                )
-                            }
-                            Spacer(Modifier.height(10.dp))
-                            Text("MONTHLY PLAN", fontSize = 11.sp, color = SubAccent, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                            Spacer(Modifier.height(8.dp))
-                            Row(verticalAlignment = Alignment.Bottom) {
-                                Text("₹200", fontSize = 48.sp, fontWeight = FontWeight.ExtraBold, color = SubText)
-                                Text(" / month", fontSize = 16.sp, color = SubSub, modifier = Modifier.padding(bottom = 8.dp))
-                            }
-                            Text("Full unlimited access to all features", fontSize = 12.sp, color = SubSub)
                         }
                     }
 
@@ -202,68 +151,48 @@ fun SubscriptionScreen(authViewModel: AuthViewModel) {
 
                     Spacer(Modifier.height(24.dp))
 
-                    // ── Disabled Pay button (shows "Coming Soon") ─────────
-                    if (!PAYMENT_ENABLED) {
-                        Button(
-                            onClick = { /* payments not yet live */ },
-                            enabled = false,
-                            modifier = Modifier.fillMaxWidth().height(54.dp),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                disabledContainerColor = Color(0xFF003087).copy(alpha = 0.45f),
-                                disabledContentColor = Color.White.copy(alpha = 0.55f)
-                            )
-                        ) {
-                            Icon(Icons.Default.AccountBalance, null, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Pay with PayPal — Coming Soon", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                        }
+                    // ── Contact Support button ─────────────────────────
+                    Button(
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_SENDTO).apply {
+                                data = Uri.parse("mailto:$SUPPORT_EMAIL")
+                                putExtra(Intent.EXTRA_SUBJECT, "Reefer Check - Account Access Request")
+                                putExtra(
+                                    Intent.EXTRA_TEXT,
+                                    "Hi Reefer Check Team,\n\nI need assistance with my account access.\n\nRegistered Email: \nIssue: \n\nThank you."
+                                )
+                            }
+                            try { context.startActivity(Intent.createChooser(intent, "Send email via...")) }
+                            catch (_: Exception) {}
+                        },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = SubGreen.copy(alpha = 0.85f),
+                            contentColor = Color(0xFF0D1117)
+                        )
+                    ) {
+                        Icon(Icons.Default.Email, null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Contact Support", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    }
 
-                        Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(10.dp))
 
-                        // ── Contact Support button ─────────────────────────
-                        Button(
-                            onClick = {
-                                val intent = Intent(Intent.ACTION_SENDTO).apply {
-                                    data = Uri.parse("mailto:$SUPPORT_EMAIL")
-                                    putExtra(Intent.EXTRA_SUBJECT, "Reefer Check - Subscription / Support Request")
-                                    putExtra(
-                                        Intent.EXTRA_TEXT,
-                                        "Hi Reefer Check Team,\n\nI need assistance with my subscription.\n\nRegistered Email: \nIssue: \n\nThank you."
-                                    )
-                                }
-                                try { context.startActivity(Intent.createChooser(intent, "Send email via...")) }
-                                catch (_: Exception) {}
-                            },
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = SubGreen.copy(alpha = 0.85f),
-                                contentColor = Color(0xFF0D1117)
-                            )
-                        ) {
-                            Icon(Icons.Default.Email, null, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Contact Support", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                        }
-
-                        Spacer(Modifier.height(10.dp))
-
-                        // ── Check for App Update button ────────────────────
-                        OutlinedButton(
-                            onClick = {
-                                try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PLAY_STORE_URL))) }
-                                catch (_: Exception) {}
-                            },
-                            modifier = Modifier.fillMaxWidth().height(50.dp),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = SubAccent),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, SubAccent.copy(alpha = 0.5f))
-                        ) {
-                            Icon(Icons.Default.SystemUpdate, null, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Check for App Update", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                        }
+                    // ── Check for App Update button ────────────────────
+                    OutlinedButton(
+                        onClick = {
+                            try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PLAY_STORE_URL))) }
+                            catch (_: Exception) {}
+                        },
+                        modifier = Modifier.fillMaxWidth().height(50.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = SubAccent),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, SubAccent.copy(alpha = 0.5f))
+                    ) {
+                        Icon(Icons.Default.SystemUpdate, null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Check for App Update", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                     }
 
                     Spacer(Modifier.height(16.dp))

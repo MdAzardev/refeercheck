@@ -17,11 +17,16 @@
 -dontwarn org.apache.logging.log4j.**
 -dontwarn org.osgi.framework.**
 
-# Keep Apache POI classes and their members
+# Keep Apache POI classes and all runtime dependencies (Log4j2, Commons, SparseBitSet)
 -keep class org.apache.poi.** { *; }
 -keep class org.openxmlformats.schemas.** { *; }
 -keep class com.microsoft.schemas.** { *; }
 -keep class org.apache.xmlbeans.** { *; }
+-keep class org.apache.logging.log4j.** { *; }
+-keep class org.apache.commons.** { *; }
+-keep class com.zaxxer.sparsebits.** { *; }
+-dontwarn org.etsi.uri.**
+-dontwarn org.w3.x2000.**
 
 # Gson rules - fix ClassCastException with ParameterizedType (R8 obfuscation)
 -keepattributes Signature

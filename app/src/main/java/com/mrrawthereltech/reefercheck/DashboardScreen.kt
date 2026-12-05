@@ -38,7 +38,6 @@ data class DashboardItem(
 @Composable
 fun DashboardScreen(navController: NavController, profile: UserProfile) {
     val context = LocalContext.current
-    var showChatBlockedDialog by remember { mutableStateOf(false) }
     
     val items = listOf(
         DashboardItem(
@@ -54,13 +53,6 @@ fun DashboardScreen(navController: NavController, profile: UserProfile) {
             "alarms", 
             Color(0xFFD32F2F),
             "Search Carrier/TK/Daikin/StarCool"
-        ),
-        DashboardItem(
-            "Chat with Others", 
-            Icons.AutoMirrored.Filled.Chat, 
-            "chat", 
-            Color(0xFF1976D2),
-            "Communicate with your team"
         ),
         DashboardItem(
             "Reefer Manuals", 
@@ -158,7 +150,6 @@ fun DashboardScreen(navController: NavController, profile: UserProfile) {
         items(items) { item ->
             DashboardCard(item) {
                 when (item.route) {
-                    "chat" -> showChatBlockedDialog = true
                     "feedback" -> {
                         val intent = Intent(Intent.ACTION_SENDTO).apply {
                             data = Uri.parse("mailto:mrrawthereltech@gmail.com,info@mrrawthereltech.com")
@@ -174,23 +165,10 @@ fun DashboardScreen(navController: NavController, profile: UserProfile) {
             }
         }
     }
-
-    if (showChatBlockedDialog) {
-        AlertDialog(
-            onDismissRequest = { showChatBlockedDialog = false },
-            title = { Text("Feature Coming Soon") },
-            text = { Text("The Team Chat and Communication features are currently under development and will be available in a future update.") },
-            confirmButton = {
-                Button(onClick = { showChatBlockedDialog = false }) {
-                    Text("OK")
-                }
-            }
-        )
-    }
         
         // Footer/Version info
         Text(
-            text = "v1.0.3 - Powered by M.R.Rawther",
+            text = "v1.8 - Powered by M.R.Rawther",
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),

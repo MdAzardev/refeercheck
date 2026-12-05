@@ -140,6 +140,8 @@ fun Stage1Screen(
             val excelResult = readExcel(context, uri)
             if (excelResult != null) {
                 onFileImported(excelResult.fileName, excelResult.containerData, excelResult.verificationData)
+            } else {
+                android.widget.Toast.makeText(context, "Failed to read Excel file", android.widget.Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -218,7 +220,13 @@ fun Stage1Screen(
             if (importedFileName.isEmpty()) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
-                        onClick = { launcher.launch("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") },
+                        onClick = {
+                            try {
+                                launcher.launch("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                            } catch (_: Exception) {
+                                launcher.launch("*/*")
+                            }
+                        },
                         modifier = Modifier.weight(1f)
                     ) { Text("Import Excel") }
                     
@@ -246,6 +254,10 @@ fun Stage1Screen(
                         if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
                             openScanner()
                         } else {
+                            val activity = context as? android.app.Activity
+                            if (activity != null && androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)) {
+                                Toast.makeText(context, "Camera access is needed to scan container numbers.", Toast.LENGTH_LONG).show()
+                            }
                             cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                         }
                     }) { Icon(Icons.Default.PhotoCamera, contentDescription = "Scan Container") }

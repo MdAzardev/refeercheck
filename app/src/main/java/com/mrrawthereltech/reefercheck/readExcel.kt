@@ -21,12 +21,14 @@ fun readExcel(context: Context, uri: Uri): ExcelImportResult? {
     val verifications = mutableListOf<Verification>()
     var fileName = "Unknown File"
 
-    context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-        val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-        if (cursor.moveToFirst()) {
-            fileName = cursor.getString(nameIndex)
+    try {
+        context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+            val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            if (nameIndex >= 0 && cursor.moveToFirst()) {
+                fileName = cursor.getString(nameIndex) ?: "Unknown File"
+            }
         }
-    }
+    } catch (_: Throwable) {}
 
     val dateFormat = SimpleDateFormat("dd-MM-yyyy HH:mm:ss", Locale.getDefault())
 
@@ -82,7 +84,7 @@ fun readExcel(context: Context, uri: Uri): ExcelImportResult? {
             workbook.close()
         }
         return ExcelImportResult(fileName, containers, verifications)
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
         e.printStackTrace()
         return null
     }
@@ -167,7 +169,7 @@ fun importAlarmsFromExcel(context: Context, uri: Uri): Int {
             }
             workbook.close()
         }
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
         e.printStackTrace()
     }
     return importedCount

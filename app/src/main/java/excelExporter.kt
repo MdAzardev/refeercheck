@@ -126,7 +126,8 @@ fun exportToExcel(context: Context, containerList: List<ContainerData>, verifica
         sheet.setColumnWidth(15, 25 * 256) // Wider for date
 
         val fileName = "verification_full_report_${System.currentTimeMillis()}.xlsx"
-        val file = File(context.getExternalFilesDir(null), fileName)
+        val dir = context.getExternalFilesDir(null) ?: context.filesDir
+        val file = File(dir, fileName)
         
         FileOutputStream(file).use { output -> 
             workbook.write(output) 
@@ -136,9 +137,9 @@ fun exportToExcel(context: Context, containerList: List<ContainerData>, verifica
         Toast.makeText(context, "Report exported: ${verificationList.size}/${containerList.size} verified", Toast.LENGTH_LONG).show()
         shareFile(context, file)
 
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
         e.printStackTrace()
-        Toast.makeText(context, "Export failed: ${e.message}", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, "Export failed: ${e.message ?: e.javaClass.simpleName}", Toast.LENGTH_LONG).show()
     }
 }
 
@@ -192,7 +193,8 @@ fun generateSampleExcel(context: Context) {
         }
 
         val fileName = "sample_reefer_list.xlsx"
-        val file = File(context.getExternalFilesDir(null), fileName)
+        val dir = context.getExternalFilesDir(null) ?: context.filesDir
+        val file = File(dir, fileName)
         
         FileOutputStream(file).use { output -> 
             workbook.write(output) 
@@ -202,9 +204,9 @@ fun generateSampleExcel(context: Context) {
         Toast.makeText(context, "Sample excel generated", Toast.LENGTH_SHORT).show()
         shareFile(context, file)
 
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
         e.printStackTrace()
-        Toast.makeText(context, "Failed to generate sample: ${e.message}", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, "Failed to generate sample: ${e.message ?: e.javaClass.simpleName}", Toast.LENGTH_LONG).show()
     }
 }
 
@@ -220,6 +222,11 @@ private fun shareFile(context: Context, file: File) {
         putExtra(Intent.EXTRA_STREAM, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    
-    context.startActivity(Intent.createChooser(intent, "Share File"))
+
+    val chooser = Intent.createChooser(intent, "Share File").apply {
+        if (context !is android.app.Activity) {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+    context.startActivity(chooser)
 }
